@@ -13,6 +13,7 @@
 #                     Seed Hunter v3.5 was saved with ComfyUI core 0.47.0, and the
 #                     template image ships v0.43.0, so the script updates ComfyUI first.
 #   MAX_PARALLEL    - optional, number of parallel downloads (default 4)
+#   PROGRESS_INTERVAL - optional, seconds between download status lines (default 30)
 #
 # Plan for roughly 100 GB of disk (all active model entries below).
 # Re-runs are cheap: existing files are skipped.
@@ -28,6 +29,7 @@ COMFY="/workspace/ComfyUI"
 CIVITAI_HOST="${CIVITAI_HOST:-civitai.red}"
 COMFYUI_VERSION="${COMFYUI_VERSION:-latest}"
 MAX_PARALLEL="${MAX_PARALLEL:-4}"
+PROGRESS_INTERVAL="${PROGRESS_INTERVAL:-30}"
 STATE_DIR="/workspace/.provision"
 mkdir -p "$STATE_DIR"
 FAIL_FILE="$STATE_DIR/failed.$$"
@@ -52,15 +54,11 @@ LBH_UPSCALER="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resol
 HF_FILES=(
     # ---- diffusion models ---------------------------------------------------
     "diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
-	
-    # [OBVPM] default model of the workflow (REF2VA); Seed Hunter lists it for REF2VA mode
-    #"diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors"
+
     # [SEEDHUNTER] default model of the workflow (FL2VA); also embedded in the obvpm workflow
-    "diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+    #"diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
     # [SEEDHUNTER, optional] TriPRISM finetune, recommended realism finetune of the Seed Hunter author
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
-    # [SEEDHUNTER, optional] Singularity finetune (2D/2.5D animation): pick a file from
-    #   https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity  and add its resolve URL here
 
     # ---- text encoder -------------------------------------------------------
     # [BOTH] default text encoder of both workflows
@@ -83,17 +81,12 @@ HF_FILES=(
     "vae_approx|https://huggingface.co/Kijai/MiniMax-H3-TAE/resolve/main/vae_approx/taeh3.safetensors"
 
     # ---- turbo / distillation LoRAs -----------------------------------------
-    # [OBVPM] the workflow references these in models/loras/h3/
-    #"loras/h3|${COMFY_ORG}/loras/minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors"
     "loras/h3|https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI/resolve/main/minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors"
-    #"loras/h3|https://huggingface.co/Robert1212star/TaoMate-H3-3Step-ComfyUI/resolve/main/taomate_h3_3step_comfy.safetensors"
-    # [OBVPM] REF2VA 8-step LoRA (path taken from a HF discussion, not verified - may fail)
-    #"loras/h3|https://huggingface.co/lightx2v/Minimax-h3-Turbo/resolve/main/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors"
-    # [SEEDHUNTER, optional] silveroxides' "Dareties" turbo LoRAs recommended by the author
-    #   (REF2VA: minimax_h3_ref2v_turbo_silver_dareties_comfy_pruned_v2.safetensors, or the FL2VA version).
-    #   Browse https://huggingface.co/silveroxides/MiniMax-H3_tests/tree/main/silver_official_releases
-    #   and add the resolve URL here, e.g.:
-    #"loras|https://huggingface.co/silveroxides/MiniMax-H3_tests/resolve/main/silver_official_releases/<file>.safetensors"
+
+    # ---- Google FACE REFINE workflow ----------------------------------------
+	"loras|https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA/resolve/main/h3-realism-people-t2v-i2v-r2v.safetensors"
+	"ultralytics/bbox|https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt"
+	"upscale_models|https://huggingface.co/dtarnow/UPscaler/resolve/main/RealESRGAN_x2plus.pth"	
 )
 
 # ---------------------------------------------------------------------------
@@ -105,10 +98,10 @@ CIVITAI_LORAS=(
     "[MMH3] Mystic XXX|3416478"
 	"HMPussy - Pussy/Anus LoRA for MiniMax H3|3436891"	
 	"Motion Booster fl2va|3228867"
-	"Realism Slider|3421124"
+	#"Realism Slider|3421124"
 	"Better Human Motion|3256084"
-	"Minimax - Cumshot|3290361"
-	"CUM : The LG Cum Slider (H3)|3382694"
+	#"Minimax - Cumshot|3290361"
+	#"CUM : The LG Cum Slider (H3)|3382694"
 	"HMPenis - Penis/Cock LoRA for MiniMax H3|3247473"
 )
 
@@ -127,9 +120,12 @@ CIVITAI_MODELS=(
 # Custom nodes
 # ---------------------------------------------------------------------------
 CUSTOM_NODES=(
-    # [BOTH]
+    # [ALL]
     "https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
+
+    # [GOOGLE with FACE REFINE]
+	"https://github.com/javawock7618/ComfyUI-H3-Refiner"
 
     # [OBVPM]
     "https://github.com/chanon/comfyui-obvpm-timeline"
@@ -137,7 +133,6 @@ CUSTOM_NODES=(
     "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler"
     "https://github.com/Larryvrh/ComfyUI-MiniMax-H3-Turbo"
     "https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3"
-    "https://github.com/kat3ri/ComfyUI-MiniMax-H3-Extend"
 
     # [SEEDHUNTER]
     "https://github.com/pixaroma/ComfyUI-Pixaroma"
@@ -152,6 +147,12 @@ CUSTOM_NODES=(
     "https://github.com/ClownsharkBatwing/RES4LYF"
     "https://github.com/GACLove/ComfyUI-VFI"
     "https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI"
+)
+
+# Packs that break the workflows; deleted from custom_nodes if present
+# (folder names, e.g. left over from an earlier run of this script)
+CONFLICTING_NODES=(
+    "ComfyUI-MiniMax-H3-Extend"
 )
 
 # ---------------------------------------------------------------------------
@@ -347,11 +348,41 @@ update_comfyui() {
 
 # Start a background job, but never more than MAX_PARALLEL at once.
 # A failing job writes a line to FAIL_FILE.
+# NOTE: jobs are tracked by explicit PID. A bare "wait" would never return
+# here, because the log redirection above (exec > >(tee ...)) keeps a child
+# process alive until the script exits.
+JOB_PIDS=()
+alive_jobs() {
+    local n=0 p
+    for p in "${JOB_PIDS[@]}"; do
+        kill -0 "$p" 2>/dev/null && n=$((n + 1))
+    done
+    echo "$n"
+}
 run_job() {
-    while [ "$(jobs -rp | wc -l)" -ge "$MAX_PARALLEL" ]; do
-        wait -n 2>/dev/null || true
+    while [ "$(alive_jobs)" -ge "$MAX_PARALLEL" ]; do
+        sleep 1
     done
     ( "$@" || echo "failed: $*" >> "$FAIL_FILE" ) &
+    JOB_PIDS+=($!)
+}
+
+# Prints the size of all running downloads every PROGRESS_INTERVAL seconds
+progress_monitor() {
+    while true; do
+        sleep "$PROGRESS_INTERVAL"
+        local lines
+        lines="$(find "$COMFY/models" "$STATE_DIR" -type f \
+                \( -name '*.part' -o -path "$STATE_DIR/dl.*/*" \) \
+                -printf '%s\t%f\n' 2>/dev/null \
+            | awk -F'\t' '{ printf "           %-75s %6.2f GB\n", $2, $1/1073741824 }')"
+        if [ -n "$lines" ]; then
+            echo "[progress] $(date +%H:%M:%S) active downloads:"
+            echo "$lines"
+        else
+            echo "[progress] $(date +%H:%M:%S) no active downloads (waiting for node installs or remaining jobs)"
+        fi
+    done
 }
 
 # ---------------------------------------------------------------------------
@@ -369,7 +400,18 @@ df -h /workspace | tail -n 1
 # 1) ComfyUI core first (the custom nodes need a recent core)
 update_comfyui || echo "[warn] ComfyUI update did not complete - H3 nodes may be missing"
 
+for bad in "${CONFLICTING_NODES[@]}"; do
+    for d in "$COMFY/custom_nodes/$bad" "$COMFY/custom_nodes/.disabled/$bad"; do
+        if [ -e "$d" ]; then
+            echo "[remove] conflicting pack $d"
+            rm -rf "$d"
+        fi
+    done
+done
+
 # 2) Start all downloads in the background ...
+progress_monitor &
+MONITOR_PID=$!
 for entry in "${HF_FILES[@]}"; do
     IFS='|' read -r subdir url outname <<< "$entry"
     run_job download_hf "$subdir" "$url" "$outname"
@@ -387,7 +429,13 @@ for repo in "${CUSTOM_NODES[@]}"; do
     install_node "$repo" || echo "failed: node $repo" >> "$FAIL_FILE"
 done
 
-wait
+echo "[progress] node installs finished, waiting for the remaining downloads ..."
+for pid in "${JOB_PIDS[@]}"; do
+    wait "$pid" 2>/dev/null || true
+done
+kill "$MONITOR_PID" 2>/dev/null || true
+wait "$MONITOR_PID" 2>/dev/null || true
+
 failed="$(wc -l < "$FAIL_FILE")"
 if [ "$failed" -gt 0 ]; then
     echo "--- failed items:"
