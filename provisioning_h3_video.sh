@@ -87,6 +87,9 @@ HF_FILES=(
 	"loras|https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA/resolve/main/h3-realism-people-t2v-i2v-r2v.safetensors"
 	"ultralytics/bbox|https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt"
 	"upscale_models|https://huggingface.co/dtarnow/UPscaler/resolve/main/RealESRGAN_x2plus.pth"	
+    
+	# ---- Motion Context ----------------------------------------	
+	"loras|https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_lms_v1.0_r64.safetensors"
 )
 
 # ---------------------------------------------------------------------------
@@ -127,6 +130,13 @@ CUSTOM_NODES=(
     # [GOOGLE with FACE REFINE]
 	"https://github.com/javawock7618/ComfyUI-H3-Refiner"
 
+    # [MOTION CONTEXT FL2VA]
+	"https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context"
+	"https://github.com/NikoDemon80/ComfyUI-Image-Oasis"
+	"https://github.com/yolain/ComfyUI-Easy-Use"
+	"https://github.com/PGCRT/CRT-Nodes"
+	"https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale"
+
     # [OBVPM]
     "https://github.com/chanon/comfyui-obvpm-timeline"
     "https://github.com/chanon/comfyui-obvpm"
@@ -137,7 +147,7 @@ CUSTOM_NODES=(
     # [SEEDHUNTER]
     "https://github.com/pixaroma/ComfyUI-Pixaroma"
     "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite"
-    "https://github.com/yolain/ComfyUI-Easy-Use"
+    #"https://github.com/yolain/ComfyUI-Easy-Use"
     "https://github.com/ethanfel/ComfyUI-H3-Prompt-IDE"
     "https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod"
     "https://github.com/Adudeguyman/ComfyUI-Fantastic-MiniMaxH3-PromptBuilder"
