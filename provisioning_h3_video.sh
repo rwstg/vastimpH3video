@@ -3,7 +3,8 @@
 # ComfyUI provisioning script for Vast.ai (vastai/comfy template)
 # Workflows:  [OBVPM]      obvpm Timeline  (h3_obvpm_timeline_r2v_v0_1_4)
 #             [SEEDHUNTER] Seed Hunter v3.5 (H3_Seed_Hunter_v3_5 - FoxFurEssence)
-#             [BOTH]       needed by both workflows
+#             [MOTION]     H3 Motion Context v0.9 (H3-Motion-Context_v0_9_fl2va)
+#             [BOTH]       needed by more than one workflow
 #
 # Template environment variables:
 #   CIVITAI_TOKEN   - required for Civitai downloads (LoRAs / models below)
@@ -21,9 +22,12 @@
 # =============================================================================
 set -uo pipefail
 
+SCRIPT_VERSION="2026-12-07a (download speed display, ComfyUI package guard)"
+
 mkdir -p /workspace
 exec > >(tee -a /workspace/provision.log) 2>&1
 echo "=== Provisioning (H3 Video) started: $(date) ==="
+echo "script version: $SCRIPT_VERSION"
 
 COMFY="/workspace/ComfyUI"
 CIVITAI_HOST="${CIVITAI_HOST:-civitai.red}"
@@ -75,21 +79,22 @@ HF_FILES=(
     # ---- latent upscaler ----------------------------------------------------
     # [BOTH] 3D latent upscaler (Seed Hunter: Latent Upscale Model Loader, obvpm: H3 Latent Upscaler 3D)
     "latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
-
+	# [Claude Workflow]
+    "latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_bf16.safetensors"
+	# [ChatGPT Workflow]
+    "h3_latent_upscalers|https://huggingface.co/Tridae/H3LatentUpscaler/resolve/main/h3_clean_latent_upscaler_film_epoch200.safetensors"
+	
     # ---- live preview decoder -----------------------------------------------
     # [SEEDHUNTER] TAE for the "Model Preview Override" node (cleaner previews)
     "vae_approx|https://huggingface.co/Kijai/MiniMax-H3-TAE/resolve/main/vae_approx/taeh3.safetensors"
 
     # ---- turbo / distillation LoRAs -----------------------------------------
-    "loras/h3|https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI/resolve/main/minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors"
-
-    # ---- Google FACE REFINE workflow ----------------------------------------
-	"loras|https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA/resolve/main/h3-realism-people-t2v-i2v-r2v.safetensors"
-	"ultralytics/bbox|https://huggingface.co/Bingsu/adetailer/resolve/main/face_yolov8m.pt"
-	"upscale_models|https://huggingface.co/dtarnow/UPscaler/resolve/main/RealESRGAN_x2plus.pth"	
-    
-	# ---- Motion Context ----------------------------------------	
-	"loras|https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_lms_v1.0_r64.safetensors"
+    #"loras/h3|https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI/resolve/main/minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors"
+	
+    # ---- H3 Motion Context v0.9 ---------------------------------------------
+    #"latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
+    #"frame_interpolation|https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26_heavy.safetensors"
+    #"loras/MiniMax H3|https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_lms_v1.0_r64.safetensors"
 )
 
 # ---------------------------------------------------------------------------
@@ -123,33 +128,41 @@ CIVITAI_MODELS=(
 # Custom nodes
 # ---------------------------------------------------------------------------
 CUSTOM_NODES=(
-    # [ALL]
+    # [BOTH]
     "https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
-
-    # [GOOGLE with FACE REFINE]
-	"https://github.com/javawock7618/ComfyUI-H3-Refiner"
-
+	
     # [MOTION CONTEXT FL2VA]
-	"https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context"
-	"https://github.com/NikoDemon80/ComfyUI-Image-Oasis"
-	"https://github.com/yolain/ComfyUI-Easy-Use"
-	"https://github.com/PGCRT/CRT-Nodes"
-	"https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale"
+	#"https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context"
+	#"https://github.com/NikoDemon80/ComfyUI-Image-Oasis"
+	#"https://github.com/PGCRT/CRT-Nodes"
+	#"https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale"	
+    # [MOTION, optional] Geiru Context Suite (only for the optional Geiru Motion Context Adapter node)
+    #"https://github.com/roycho87/geiru_context_suite"
 
+    # [Claude Workflow]
+	"https://github.com/xmarre/Comfyui_Minimax_h3_latent_Upscaler-Plus"
+	
+    # [ChatGPT Workflow]	
+	"https://github.com/Tr1dae/ComfyUI-MiniMaxH3_LatentUpscaler"
+	"https://github.com/mamad8c/ComfyUI-H3-Latent-Upscaler-Mamad8"
+	"https://github.com/princepainter/ComfyUI-PainterNodes"
+	
     # [OBVPM]
-    "https://github.com/chanon/comfyui-obvpm-timeline"
-    "https://github.com/chanon/comfyui-obvpm"
+    #"https://github.com/chanon/comfyui-obvpm-timeline"
+    #"https://github.com/chanon/comfyui-obvpm"
     "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler"
-    "https://github.com/Larryvrh/ComfyUI-MiniMax-H3-Turbo"
-    "https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3"
+    #"https://github.com/Larryvrh/ComfyUI-MiniMax-H3-Turbo"
+    #"https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3"
+    # NOT kat3ri/ComfyUI-MiniMax-H3-Extend: the obvpm workflow's compatibility check
+    # rejects it (it replaces H3's conditioning and breaks the timeline's extends).
 
     # [SEEDHUNTER]
     "https://github.com/pixaroma/ComfyUI-Pixaroma"
     "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite"
-    #"https://github.com/yolain/ComfyUI-Easy-Use"
     "https://github.com/ethanfel/ComfyUI-H3-Prompt-IDE"
     "https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod"
+	"https://github.com/yolain/ComfyUI-Easy-Use"	
     "https://github.com/Adudeguyman/ComfyUI-Fantastic-MiniMaxH3-PromptBuilder"
     "https://github.com/igorls/comfyui-h3-editor"
     "https://github.com/matlowai/ComfyUI-MAINodes"
@@ -157,12 +170,14 @@ CUSTOM_NODES=(
     "https://github.com/ClownsharkBatwing/RES4LYF"
     "https://github.com/GACLove/ComfyUI-VFI"
     "https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI"
+
 )
 
-# Packs that break the workflows; deleted from custom_nodes if present
-# (folder names, e.g. left over from an earlier run of this script)
-CONFLICTING_NODES=(
-    "ComfyUI-MiniMax-H3-Extend"
+# Packs that are cloned but whose requirements.txt is NOT installed.
+# CRT-Nodes is a huge utility suite (audio, ultralytics, ...); the workflow only needs
+# its "Fancy Timer" node, and optional nodes of the pack disable themselves without their libraries.
+NODES_WITHOUT_REQUIREMENTS=(
+    "CRT-Nodes"
 )
 
 # ---------------------------------------------------------------------------
@@ -302,6 +317,26 @@ print(f["name"] + "\t" + f["downloadUrl"])
     fi
 }
 
+# Packages that ComfyUI itself manages. A custom node must never change them: some
+# repositories ship a "pip freeze" style requirements.txt that would downgrade them and
+# trigger "Version Compatibility Warning" popups in the UI.
+CORE_MANAGED_REGEX='^[[:space:]]*(comfyui[-_]frontend[-_]package|comfyui[-_]workflow[-_]templates|comfyui[-_]embedded[-_]docs|comfy[-_]kitchen)[[:space:]]*($|[=<>!~;#]|\[)'
+
+install_node_requirements() {
+    local name="$1" req="$2"
+    local filtered
+    filtered="$(mktemp "$(dirname "$req")/.req_filtered.XXXXXX")"
+    grep -v -i -E "$CORE_MANAGED_REGEX" "$req" > "$filtered" || true
+
+    local dropped
+    dropped="$(grep -i -E "$CORE_MANAGED_REGEX" "$req" | tr '\n' ' ')"
+    [ -n "$dropped" ] && echo "[info] $name: ignoring ComfyUI-managed pins in its requirements: $dropped"
+
+    pip_install_requirements "$filtered" \
+        || echo "[warn] requirements install for $name failed"
+    rm -f "$filtered"
+}
+
 install_node() {
     local repo="$1"
     local name; name="$(basename "$repo" .git)"
@@ -314,9 +349,12 @@ install_node() {
         git clone --depth 1 "$repo" "$dir" || { echo "[FAIL] node $name"; return 1; }
     fi
 
-    if [ -f "$dir/requirements.txt" ]; then
-        pip_install_requirements "$dir/requirements.txt" \
-            || echo "[warn] requirements install for $name failed"
+    local skip_req=0 n
+    for n in "${NODES_WITHOUT_REQUIREMENTS[@]}"; do
+        [ "$n" = "$name" ] && skip_req=1
+    done
+    if [ -f "$dir/requirements.txt" ] && [ "$skip_req" = "0" ]; then
+        install_node_requirements "$name" "$dir/requirements.txt"
     fi
     echo "[ok]   node $name"
 }
@@ -377,21 +415,41 @@ run_job() {
     JOB_PIDS+=($!)
 }
 
-# Prints the size of all running downloads every PROGRESS_INTERVAL seconds
+# Prints size and current speed of all running downloads every PROGRESS_INTERVAL seconds
 progress_monitor() {
+    local prev_file="$STATE_DIR/progress.prev" cur_file="$STATE_DIR/progress.cur"
+    local last now elapsed
+    : > "$prev_file"
+    last="$(date +%s)"
     while true; do
         sleep "$PROGRESS_INTERVAL"
-        local lines
-        lines="$(find "$COMFY/models" "$STATE_DIR" -type f \
-                \( -name '*.part' -o -path "$STATE_DIR/dl.*/*" \) \
-                -printf '%s\t%f\n' 2>/dev/null \
-            | awk -F'\t' '{ printf "           %-75s %6.2f GB\n", $2, $1/1073741824 }')"
-        if [ -n "$lines" ]; then
+        now="$(date +%s)"
+        elapsed=$(( now - last )); [ "$elapsed" -lt 1 ] && elapsed=1
+        last="$now"
+
+        find "$COMFY/models" "$STATE_DIR" -type f \
+            \( -name '*.part' -o -path "$STATE_DIR/dl.*/*" \) \
+            -printf '%f\t%s\n' 2>/dev/null | sort > "$cur_file"
+
+        if [ -s "$cur_file" ]; then
             echo "[progress] $(date +%H:%M:%S) active downloads:"
-            echo "$lines"
+            # speed = growth since the last sample; a file seen for the first time
+            # counts as started at the beginning of the interval
+            awk -F'\t' -v el="$elapsed" '
+                FILENAME == ARGV[1] { prev[$1] = $2; next }
+                {
+                    size = $2
+                    sp = ($1 in prev) ? (size - prev[$1]) / el : size / el
+                    if (sp < 0) sp = 0
+                    tot += sp
+                    printf "           %-68s %7.2f GB  %7.1f MB/s\n", $1, size / 1073741824, sp / 1048576
+                }
+                END { printf "           %-68s %10s  %7.1f MB/s\n", "total", "", tot / 1048576 }
+            ' "$prev_file" "$cur_file"
         else
             echo "[progress] $(date +%H:%M:%S) no active downloads (waiting for node installs or remaining jobs)"
         fi
+        cp "$cur_file" "$prev_file"
     done
 }
 
@@ -409,15 +467,6 @@ df -h /workspace | tail -n 1
 
 # 1) ComfyUI core first (the custom nodes need a recent core)
 update_comfyui || echo "[warn] ComfyUI update did not complete - H3 nodes may be missing"
-
-for bad in "${CONFLICTING_NODES[@]}"; do
-    for d in "$COMFY/custom_nodes/$bad" "$COMFY/custom_nodes/.disabled/$bad"; do
-        if [ -e "$d" ]; then
-            echo "[remove] conflicting pack $d"
-            rm -rf "$d"
-        fi
-    done
-done
 
 # 2) Start all downloads in the background ...
 progress_monitor &
@@ -445,6 +494,20 @@ for pid in "${JOB_PIDS[@]}"; do
 done
 kill "$MONITOR_PID" 2>/dev/null || true
 wait "$MONITOR_PID" 2>/dev/null || true
+
+# 4) Safety net: re-apply ComfyUI's own requirements after all nodes are installed, so no
+#    custom node can leave the core packages behind what the backend expects.
+echo "[comfyui] re-applying ComfyUI requirements (repair pass) ..."
+( cd "$COMFY" && pip_install_requirements requirements.txt ) \
+    || echo "[warn] ComfyUI requirements repair pass failed"
+python3 - <<'PYV' || true
+import importlib.metadata as m
+for n in ("comfyui-frontend-package", "comfyui-workflow-templates", "comfyui-embedded-docs", "comfy-kitchen"):
+    try:
+        print(f"[versions] {n} {m.version(n)}")
+    except Exception:
+        print(f"[versions] {n} not installed")
+PYV
 
 failed="$(wc -l < "$FAIL_FILE")"
 if [ "$failed" -gt 0 ]; then
