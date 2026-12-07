@@ -72,7 +72,7 @@ HF_FILES=(
     # [BOTH] audio VAE
     "vae|${COMFY_ORG}/vae/minimax_h3_audio_vae_fp32.safetensors"
     # [OBVPM] default video VAE (Seed Hunter lists it too)
-    "vae|${COMFY_ORG}/vae/minimax_h3_video_vae_fp16.safetensors"
+    #"vae|${COMFY_ORG}/vae/minimax_h3_video_vae_fp16.safetensors"
     # [SEEDHUNTER] default video VAE: Kijai's int8 convrot VAE (faster than the fp16 one)
     "vae|${KIJAI_EXP}/minimax_h3_video_vae_int8_convrot.safetensors"
 
