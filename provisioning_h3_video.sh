@@ -61,8 +61,9 @@ HF_FILES=(
  
 	# [optional] TriPRISM finetune, recommended realism finetune of the Seed Hunter author
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
-
     #"diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+
+    "diffusion_models|https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors"
 
     # ---- text encoder -------------------------------------------------------
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
@@ -72,6 +73,8 @@ HF_FILES=(
     "vae|${KIJAI_EXP}/minimax_h3_video_vae_int8_convrot.safetensors"
 	# alternative video VAE, potentially better quality: https://huggingface.co/Kijai/MiniMax-H3-experimental/blob/main/minimax_h3_mt_video_vae_int8_convrot.safetensors
     # default, larger VAE: "vae|${COMFY_ORG}/vae/minimax_h3_video_vae_fp16.safetensors"
+
+    "vae|https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors"
 
     # ---- latent upscaler ----------------------------------------------------
     # [BOTH] 3D latent upscaler (Seed Hunter: Latent Upscale Model Loader, obvpm: H3 Latent Upscaler 3D)
@@ -85,9 +88,6 @@ HF_FILES=(
 
     # ---- turbo / distillation LoRAs -----------------------------------------
     #"loras/h3|https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI/resolve/main/minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors"
-	
-	# [CLAUDE WF] Sharpening 2nd pass lora
-	"loras|https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_lms_v1.0_r64.safetensors"
 
     # ---- H3 Motion Context v0.9 ---------------------------------------------
     #"latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
@@ -102,12 +102,12 @@ HF_FILES=(
 CIVITAI_LORAS=(
     # sample: https://civitai.red/models/1234567/example-h3-lora?modelVersionId=7654321
     "[MMH3] Mystic XXX|3416478"
-	"HMPussy - Pussy/Anus LoRA for MiniMax H3|3436891"	
+	#"HMPussy - Pussy/Anus LoRA for MiniMax H3|3436891"	
 	"Motion Booster fl2va|3228867"
 	#"Realism Slider|3421124"
 	"Better Human Motion|3256084"
-	#"Minimax - Cumshot|3290361"
-	#"CUM : The LG Cum Slider (H3)|3382694"
+	"Minimax - Cumshot|3290361"
+	"CUM : The LG Cum Slider (H3)|3382694"
 	"HMPenis - Penis/Cock LoRA for MiniMax H3|3247473"
 )
 
@@ -137,14 +137,6 @@ CUSTOM_NODES=(
 	#"https://github.com/bbaudio-2025/Comfyui-MMH3-UltimateUpscale"	
     # [MOTION, optional] Geiru Context Suite (only for the optional Geiru Motion Context Adapter node)
     #"https://github.com/roycho87/geiru_context_suite"
-
-    # [Claude Workflow]
-	"https://github.com/xmarre/Comfyui_Minimax_h3_latent_Upscaler-Plus"
-	
-    # [ChatGPT Workflow]	
-	"https://github.com/Tr1dae/ComfyUI-MiniMaxH3_LatentUpscaler"
-	"https://github.com/mamad8c/ComfyUI-H3-Latent-Upscaler-Mamad8"
-	"https://github.com/princepainter/ComfyUI-PainterNodes"
 	
     # [OBVPM]
     #"https://github.com/chanon/comfyui-obvpm-timeline"
