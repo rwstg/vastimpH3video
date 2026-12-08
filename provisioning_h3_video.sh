@@ -58,29 +58,24 @@ LBH_UPSCALER="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resol
 HF_FILES=(
     # ---- diffusion models ---------------------------------------------------
     "diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
-
-    # [SEEDHUNTER] default model of the workflow (FL2VA); also embedded in the obvpm workflow
-    #"diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
-    # [SEEDHUNTER, optional] TriPRISM finetune, recommended realism finetune of the Seed Hunter author
+ 
+	# [optional] TriPRISM finetune, recommended realism finetune of the Seed Hunter author
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
 
+    #"diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+
     # ---- text encoder -------------------------------------------------------
-    # [BOTH] default text encoder of both workflows
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
 
     # ---- VAEs ---------------------------------------------------------------
-    # [BOTH] audio VAE
     "vae|${COMFY_ORG}/vae/minimax_h3_audio_vae_fp32.safetensors"
-    # [OBVPM] default video VAE (Seed Hunter lists it too)
-    #"vae|${COMFY_ORG}/vae/minimax_h3_video_vae_fp16.safetensors"
-    # [SEEDHUNTER] default video VAE: Kijai's int8 convrot VAE (faster than the fp16 one)
     "vae|${KIJAI_EXP}/minimax_h3_video_vae_int8_convrot.safetensors"
+	# alternative video VAE, potentially better quality: https://huggingface.co/Kijai/MiniMax-H3-experimental/blob/main/minimax_h3_mt_video_vae_int8_convrot.safetensors
+    # default, larger VAE: "vae|${COMFY_ORG}/vae/minimax_h3_video_vae_fp16.safetensors"
 
     # ---- latent upscaler ----------------------------------------------------
     # [BOTH] 3D latent upscaler (Seed Hunter: Latent Upscale Model Loader, obvpm: H3 Latent Upscaler 3D)
     "latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
-	# [Claude Workflow]
-    "latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_bf16.safetensors"
 	# [ChatGPT Workflow]
     "h3_latent_upscalers|https://huggingface.co/Tridae/H3LatentUpscaler/resolve/main/h3_clean_latent_upscaler_film_epoch200.safetensors"
 	
@@ -91,6 +86,9 @@ HF_FILES=(
     # ---- turbo / distillation LoRAs -----------------------------------------
     #"loras/h3|https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI/resolve/main/minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors"
 	
+	# [CLAUDE WF] Sharpening 2nd pass lora
+	"loras|https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_lms_v1.0_r64.safetensors"
+
     # ---- H3 Motion Context v0.9 ---------------------------------------------
     #"latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
     #"frame_interpolation|https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26_heavy.safetensors"
