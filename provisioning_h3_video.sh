@@ -57,11 +57,17 @@ LBH_UPSCALER="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resol
 
 HF_FILES=(
     # ---- diffusion models ---------------------------------------------------
+	
+	# INSTALL COMMAND: wget -P /workspace/ComfyUI/models/diffusion_models https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors
+	
 	# PRISM-DMAD-PDMD, use Euler/beta57, 12/3 Shift
-    "diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
+    #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
  
 	# TriPrism Turbofusion, use LCM/beta57
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
+
+	# HandTie, use LCM/beta57
+    "diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/diffusion_models/handtie_v2Sing_hybrid_anatomy_turbo_int8_minmaxxed.safetensors"
 
     # ---- text encoder -------------------------------------------------------
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
