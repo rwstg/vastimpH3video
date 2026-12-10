@@ -57,13 +57,11 @@ LBH_UPSCALER="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resol
 
 HF_FILES=(
     # ---- diffusion models ---------------------------------------------------
+	# PRISM-DMAD-PDMD, use Euler/beta57, 12/3 Shift
     "diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
  
-	# [optional] TriPRISM finetune, recommended realism finetune of the Seed Hunter author
+	# TriPrism Turbofusion, use LCM/beta57
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
-    #"diffusion_models|${COMFY_ORG}/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
-
-    "diffusion_models|https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/diffusion_models/seedvr2_3b_int8_convrot.safetensors"
 
     # ---- text encoder -------------------------------------------------------
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
@@ -74,14 +72,19 @@ HF_FILES=(
 	# alternative video VAE, potentially better quality: https://huggingface.co/Kijai/MiniMax-H3-experimental/blob/main/minimax_h3_mt_video_vae_int8_convrot.safetensors
     # default, larger VAE: "vae|${COMFY_ORG}/vae/minimax_h3_video_vae_fp16.safetensors"
 
-    "vae|https://huggingface.co/Comfy-Org/SeedVR2/resolve/main/vae/seedvr2_ema_vae_fp16.safetensors"
-
     # ---- latent upscaler ----------------------------------------------------
     # [BOTH] 3D latent upscaler (Seed Hunter: Latent Upscale Model Loader, obvpm: H3 Latent Upscaler 3D)
     "latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
-	# [ChatGPT Workflow]
-    "h3_latent_upscalers|https://huggingface.co/Tridae/H3LatentUpscaler/resolve/main/h3_clean_latent_upscaler_film_epoch200.safetensors"
-	
+   
+	# [CLAUDE WF] Steppe
+    "latent_upscale_models|https://huggingface.co/TensorForger/Steppe-H3-Video/resolve/main/steppe_h3_video_259M_4step.safetensors"
+
+	# [DASIWA]
+	"latent_upscale_models|https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_2d_conv_v1/minimax_h3_latent_upscaler_2d_conv_v1_fp16.safetensors"
+	# ---- DaSiWa: Frame-Interpolation und Bild-Upscaler (beide standardmäßig aus)
+	"frame_interpolation|https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors"
+	"upscale_models|https://huggingface.co/Kim2091/2x-AnimeSharpV4/resolve/main/2x-AnimeSharpV4_RCAN.safetensors"
+
     # ---- live preview decoder -----------------------------------------------
     # [SEEDHUNTER] TAE for the "Model Preview Override" node (cleaner previews)
     "vae_approx|https://huggingface.co/Kijai/MiniMax-H3-TAE/resolve/main/vae_approx/taeh3.safetensors"
@@ -161,6 +164,12 @@ CUSTOM_NODES=(
     "https://github.com/GACLove/ComfyUI-VFI"
     "https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI"
 
+	# [DASIWA]
+	"https://github.com/darksidewalker/ComfyUI-DaSiWa-Nodes"
+	"https://github.com/city96/ComfyUI-GGUF"
+
+    # [CLAUDE WF]
+	"https://github.com/TensorForger/ComfyUI-Steppe"	
 )
 
 # Packs that are cloned but whose requirements.txt is NOT installed.
