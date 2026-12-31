@@ -138,6 +138,7 @@ CUSTOM_NODES=(
     # [BOTH]
     "https://github.com/kijai/ComfyUI-KJNodes"
     "https://github.com/rgthree/rgthree-comfy"
+    "https://github.com/ClownsharkBatwing/RES4LYF"	
 	
     # [MOTION CONTEXT FL2VA]
 	#"https://github.com/NikoDemon80/ComfyUI-H3-Motion-Context"
@@ -150,24 +151,23 @@ CUSTOM_NODES=(
     # [OBVPM]
     #"https://github.com/chanon/comfyui-obvpm-timeline"
     #"https://github.com/chanon/comfyui-obvpm"
-    "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler"
+    #"https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler"
     #"https://github.com/Larryvrh/ComfyUI-MiniMax-H3-Turbo"
     #"https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3"
     # NOT kat3ri/ComfyUI-MiniMax-H3-Extend: the obvpm workflow's compatibility check
     # rejects it (it replaces H3's conditioning and breaks the timeline's extends).
 
     # [SEEDHUNTER]
-    "https://github.com/pixaroma/ComfyUI-Pixaroma"
-    "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite"
-    "https://github.com/ethanfel/ComfyUI-H3-Prompt-IDE"
-    "https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod"
-	"https://github.com/yolain/ComfyUI-Easy-Use"	
-    "https://github.com/Adudeguyman/ComfyUI-Fantastic-MiniMaxH3-PromptBuilder"
-    "https://github.com/igorls/comfyui-h3-editor"
-    "https://github.com/matlowai/ComfyUI-MAINodes"
-    "https://github.com/tazmannner/ComfyUI-H3-AnimeCadence"
-    "https://github.com/ClownsharkBatwing/RES4LYF"
-    "https://github.com/GACLove/ComfyUI-VFI"
+    #"https://github.com/pixaroma/ComfyUI-Pixaroma"
+    #"https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite"
+    #"https://github.com/ethanfel/ComfyUI-H3-Prompt-IDE"
+    #"https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod"
+	#"https://github.com/yolain/ComfyUI-Easy-Use"	
+    #"https://github.com/Adudeguyman/ComfyUI-Fantastic-MiniMaxH3-PromptBuilder"
+    #"https://github.com/igorls/comfyui-h3-editor"
+    #"https://github.com/matlowai/ComfyUI-MAINodes"
+    #"https://github.com/tazmannner/ComfyUI-H3-AnimeCadence"
+    #"https://github.com/GACLove/ComfyUI-VFI"
     "https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI"
 
 	# [DASIWA]
@@ -176,6 +176,7 @@ CUSTOM_NODES=(
 
     # [CLAUDE WF]
 	"https://github.com/TensorForger/ComfyUI-Steppe"	
+	"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
 )
 
 # Packs that are cloned but whose requirements.txt is NOT installed.
@@ -499,6 +500,49 @@ for pid in "${JOB_PIDS[@]}"; do
 done
 kill "$MONITOR_PID" 2>/dev/null || true
 wait "$MONITOR_PID" 2>/dev/null || true
+
+### --- Ollama for the Enhanced Prompt Editor ---------------------------------
+# OLLAMA_MODEL="srchmnmichael/qwen3.5-9B-uncensored:latest" # OLLAMA_MODEL="huihui_ai/qwen3.5-abliterated:9b"
+OLLAMA_MODEL="hf.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF:Q6_K"
+OLLAMA_LOG="/workspace/ollama.log"
+export OLLAMA_MODELS="/workspace/ollama/models"   # persistent volume
+export OLLAMA_HOST="127.0.0.1:11434"
+export OLLAMA_KEEP_ALIVE="30s"                    # free VRAM 10 min after last use
+export OLLAMA_CONTEXT_LENGTH=8192
+
+provisioning_ollama() {
+    mkdir -p "$OLLAMA_MODELS"
+
+    # point the default model folder at the persistent one, so any Ollama server
+    # (including one that EPE starts on its own) sees the same models
+    mkdir -p "$HOME/.ollama"
+    if [ ! -e "$HOME/.ollama/models" ]; then
+        ln -s "$OLLAMA_MODELS" "$HOME/.ollama/models"
+    fi
+
+    # 1) install (installer needs zstd; no systemd in vast containers, so it only drops the binary)
+    if ! command -v ollama >/dev/null 2>&1; then
+        apt-get update -qq && apt-get install -y -qq zstd curl
+        curl -fsSL https://ollama.com/install.sh | sh
+    fi
+
+    # 2) start the server detached, unless it is already running (>> so the log isn't overwritten)
+    if ! curl -fs "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1; then
+        setsid nohup ollama serve >> "$OLLAMA_LOG" 2>&1 &
+        for _ in $(seq 1 30); do
+            curl -fs "http://${OLLAMA_HOST}/api/version" >/dev/null 2>&1 && break
+            sleep 1
+        done
+    fi
+
+    # 3) pull the model, then load it into VRAM; backgrounded so provisioning isn't held up
+    (
+        ollama pull "$OLLAMA_MODEL" && \
+        curl -s "http://${OLLAMA_HOST}/api/generate" \
+             -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
+    ) >> "$OLLAMA_LOG" 2>&1 &
+}
+#provisioning_ollama
 
 # 4) Safety net: re-apply ComfyUI's own requirements after all nodes are installed, so no
 #    custom node can leave the core packages behind what the backend expects.
