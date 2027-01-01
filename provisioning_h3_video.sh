@@ -58,7 +58,7 @@ LBH_UPSCALER="https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resol
 HF_FILES=(
     # ---- diffusion models ---------------------------------------------------
 	
-	# INSTALL COMMAND: wget -P /workspace/ComfyUI/models/diffusion_models https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors
+	# INSTALL COMMAND: wget -P /workspace/ComfyUI/models/diffusion_models https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_w4w6_compact.safetensors
 	
 	# PRISM-DMAD-PDMD, use Euler/beta57, 12/3 Shift
     "diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
@@ -67,7 +67,7 @@ HF_FILES=(
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
 
 	# HandTie, use LCM/beta57
-    #"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/diffusion_models/handtie_v2Sing_hybrid_anatomy_turbo_int8_minmaxxed.safetensors"
+    #"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_w4w6_compact.safetensors"
 
     # ---- text encoder -------------------------------------------------------
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
@@ -86,10 +86,10 @@ HF_FILES=(
     "latent_upscale_models|https://huggingface.co/TensorForger/Steppe-H3-Video/resolve/main/steppe_h3_video_259M_4step.safetensors"
 
 	# [DASIWA]
-	"latent_upscale_models|https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_2d_conv_v1/minimax_h3_latent_upscaler_2d_conv_v1_fp16.safetensors"
+	#"latent_upscale_models|https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_2d_conv_v1/minimax_h3_latent_upscaler_2d_conv_v1_fp16.safetensors"
 	# ---- DaSiWa: Frame-Interpolation und Bild-Upscaler (beide standardmäßig aus)
-	"frame_interpolation|https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors"
-	"upscale_models|https://huggingface.co/Kim2091/2x-AnimeSharpV4/resolve/main/2x-AnimeSharpV4_RCAN.safetensors"
+	#"frame_interpolation|https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26.safetensors"
+	#"upscale_models|https://huggingface.co/Kim2091/2x-AnimeSharpV4/resolve/main/2x-AnimeSharpV4_RCAN.safetensors"
 
     # ---- live preview decoder -----------------------------------------------
     # [SEEDHUNTER] TAE for the "Model Preview Override" node (cleaner previews)
@@ -171,12 +171,15 @@ CUSTOM_NODES=(
     "https://github.com/Comfy-Org/Nvidia_RTX_Nodes_ComfyUI"
 
 	# [DASIWA]
-	"https://github.com/darksidewalker/ComfyUI-DaSiWa-Nodes"
-	"https://github.com/city96/ComfyUI-GGUF"
+	#"https://github.com/darksidewalker/ComfyUI-DaSiWa-Nodes"
+	#"https://github.com/city96/ComfyUI-GGUF"
 
     # [CLAUDE WF]
 	"https://github.com/TensorForger/ComfyUI-Steppe"	
 	"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
+	
+	# [LOOPING]
+	"https://github.com/darkshark9/ComfyUI-H3-Circular-Loop"
 )
 
 # Packs that are cloned but whose requirements.txt is NOT installed.
@@ -542,7 +545,7 @@ provisioning_ollama() {
              -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
     ) >> "$OLLAMA_LOG" 2>&1 &
 }
-#provisioning_ollama
+provisioning_ollama
 
 # 4) Safety net: re-apply ComfyUI's own requirements after all nodes are installed, so no
 #    custom node can leave the core packages behind what the backend expects.
