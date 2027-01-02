@@ -61,12 +61,13 @@ HF_FILES=(
 	# INSTALL COMMAND: wget -P /workspace/ComfyUI/models/diffusion_models https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_w4w6_compact.safetensors
 	
 	# PRISM-DMAD-PDMD, use Euler/beta57, 12/3 Shift
-    "diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
+    #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-h3_Singularity-x-10Eros-Max_PRISM/resolve/main/PRISM_DMAD_PDMD_int8.safetensors"
  
 	# TriPrism Turbofusion, use LCM/beta57
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
 
 	# HandTie, use LCM/beta57
+	"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_int8_minmaxxed.safetensors"
     #"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_w4w6_compact.safetensors"
 
     # ---- text encoder -------------------------------------------------------
@@ -80,7 +81,7 @@ HF_FILES=(
 
     # ---- latent upscaler ----------------------------------------------------
     # [BOTH] 3D latent upscaler (Seed Hunter: Latent Upscale Model Loader, obvpm: H3 Latent Upscaler 3D)
-    "latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
+    #"latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_fp16.safetensors"
    
 	# [CLAUDE WF] Steppe
     "latent_upscale_models|https://huggingface.co/TensorForger/Steppe-H3-Video/resolve/main/steppe_h3_video_259M_4step.safetensors"
@@ -102,6 +103,9 @@ HF_FILES=(
     #"latent_upscale_models|${LBH_UPSCALER}/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
     #"frame_interpolation|https://huggingface.co/Comfy-Org/Frame-Interpolation/resolve/main/frame_interpolation/rife_v4.26_heavy.safetensors"
     #"loras/MiniMax H3|https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI/resolve/main/loras/minimax_h3_lms_v1.0_r64.safetensors"
+
+    #"loras|https://huggingface.co/prithivMLmods/MiniMax-H3-Facial-Realism-CloseUp/resolve/main/minimax-h3-facial-realism-closeup-cp2000.safetensors"
+
 )
 
 # ---------------------------------------------------------------------------
@@ -110,14 +114,14 @@ HF_FILES=(
 # ---------------------------------------------------------------------------
 CIVITAI_LORAS=(
     # sample: https://civitai.red/models/1234567/example-h3-lora?modelVersionId=7654321
-    "[MMH3] Mystic XXX|3416478"
+    #"[MMH3] Mystic XXX|3416478"
 	#"HMPussy - Pussy/Anus LoRA for MiniMax H3|3436891"	
-	"Motion Booster fl2va|3228867"
 	#"Realism Slider|3421124"
-	"Better Human Motion|3256084"
+	"Better Human Motion|3256084" # 0.4 - 0.8
+	"Natural Facial Motion|3505618" # 0.8
 	"Minimax - Cumshot|3290361"
 	"CUM : The LG Cum Slider (H3)|3382694"
-	"HMPenis - Penis/Cock LoRA for MiniMax H3|3247473"
+	"HMPenis - Penis/Cock LoRA for MiniMax H3|3247473" # 0.6 – 0.9
 )
 
 # ---------------------------------------------------------------------------
@@ -176,7 +180,7 @@ CUSTOM_NODES=(
 
     # [CLAUDE WF]
 	"https://github.com/TensorForger/ComfyUI-Steppe"	
-	"https://github.com/duckyshell/ComfyUI-MiniMaxH3-Prompt-Writer"
+	"https://github.com/rwstg/ComfyUI-AI-Prompt-Editor"
 	
 	# [LOOPING]
 	"https://github.com/darkshark9/ComfyUI-H3-Circular-Loop"
@@ -504,14 +508,45 @@ done
 kill "$MONITOR_PID" 2>/dev/null || true
 wait "$MONITOR_PID" 2>/dev/null || true
 
-### --- Ollama for the Enhanced Prompt Editor ---------------------------------
-# OLLAMA_MODEL="srchmnmichael/qwen3.5-9B-uncensored:latest" # OLLAMA_MODEL="huihui_ai/qwen3.5-abliterated:9b"
+### --- Ollama for the Enhanced Prompt Editor + H3 Prompt Writer --------------
+# Source model (text part only when pulled from Hugging Face)
 OLLAMA_MODEL="hf.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF:Q6_K"
+# Matching vision file, and the name of the combined model (select this one in the nodes).
+# For a model with built-in vision (e.g. gemma4:12b), set OLLAMA_MMPROJ_URL=""
+OLLAMA_MMPROJ_URL="https://huggingface.co/DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF/resolve/main/mmproj-F16.gguf"
+OLLAMA_VISION_MODEL="fable-vision"
 OLLAMA_LOG="/workspace/ollama.log"
 export OLLAMA_MODELS="/workspace/ollama/models"   # persistent volume
 export OLLAMA_HOST="127.0.0.1:11434"
-export OLLAMA_KEEP_ALIVE="30s"                    # free VRAM 10 min after last use
+export OLLAMA_KEEP_ALIVE="30s"                    # free VRAM 30 s after last use
 export OLLAMA_CONTEXT_LENGTH=8192
+
+# Combine the pulled model with its mmproj file. Returns 0 if the result has vision.
+ollama_add_vision() {
+    local dir="/workspace/ollama/build" n
+    local mmproj="$dir/mmproj.gguf"
+
+    if ollama show "$OLLAMA_VISION_MODEL" 2>/dev/null | grep -qw vision; then
+        echo "[vision] $OLLAMA_VISION_MODEL already exists"
+        return 0
+    fi
+
+    mkdir -p "$dir"
+    ollama show --modelfile "$OLLAMA_MODEL" > "$dir/Modelfile" || return 1
+    n=$(grep -c '^FROM' "$dir/Modelfile")
+    if [ "$n" -ne 1 ]; then
+        echo "[vision] ERROR: expected 1 FROM line, found $n"
+        return 1
+    fi
+
+    echo "[vision] downloading mmproj"
+    curl -fsSL --retry 5 --retry-delay 3 -o "$mmproj" "$OLLAMA_MMPROJ_URL" || return 1
+    echo "FROM $mmproj" >> "$dir/Modelfile"
+    ollama create "$OLLAMA_VISION_MODEL" -f "$dir/Modelfile" || return 1
+    rm -rf "$dir"    # Ollama keeps its own copy
+
+    ollama show "$OLLAMA_VISION_MODEL" | grep -qw vision
+}
 
 provisioning_ollama() {
     mkdir -p "$OLLAMA_MODELS"
@@ -538,11 +573,20 @@ provisioning_ollama() {
         done
     fi
 
-    # 3) pull the model, then load it into VRAM; backgrounded so provisioning isn't held up
+    # 3) pull the model, add vision, then load it into VRAM; backgrounded so provisioning isn't held up
     (
-        ollama pull "$OLLAMA_MODEL" && \
+        ollama pull "$OLLAMA_MODEL" || exit 1
+        load_model="$OLLAMA_MODEL"
+        if [ -n "$OLLAMA_MMPROJ_URL" ]; then
+            if ollama_add_vision; then
+                echo "[vision] OK: $OLLAMA_VISION_MODEL is ready"
+                load_model="$OLLAMA_VISION_MODEL"
+            else
+                echo "[vision] FAILED: only the text model is available"
+            fi
+        fi
         curl -s "http://${OLLAMA_HOST}/api/generate" \
-             -d "{\"model\":\"${OLLAMA_MODEL}\",\"keep_alive\":\"10m\"}" >/dev/null
+             -d "{\"model\":\"${load_model}\",\"keep_alive\":\"10m\"}" >/dev/null
     ) >> "$OLLAMA_LOG" 2>&1 &
 }
 provisioning_ollama
