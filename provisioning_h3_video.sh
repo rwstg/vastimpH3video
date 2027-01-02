@@ -67,8 +67,8 @@ HF_FILES=(
     #"diffusion_models|https://huggingface.co/OliviaRossi/Minimax-H3-Sulphur3-10Erosmax-SingularityV2-TriPrism-TurboFusion/resolve/main/Sulphur3_10ErosMax_SingularityV2_TriPRISM_TurboFusion_realism_int8_convrot.safetensors"
 
 	# HandTie, use LCM/beta57
-	"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_int8_minmaxxed.safetensors"
-    #"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_w4w6_compact.safetensors"
+	#"diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_int8_minmaxxed.safetensors"
+    "diffusion_models|https://huggingface.co/sandpies/cleantie-v2Sing-hybrid/resolve/main/v2/Handtie-V2-NsfwPLUS/handtie_v2_nsfwplus_turbo_w4w6_compact.safetensors"
 
     # ---- text encoder -------------------------------------------------------
     "text_encoders|${COMFY_ORG}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
